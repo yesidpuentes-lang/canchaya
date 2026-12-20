@@ -1,0 +1,127 @@
+/**
+ * Cliente HTTP de la API REST de CanchaYa.
+ *
+ * La URL base se toma de la variable de entorno VITE_API_URL (ver .env.example),
+ * así el mismo código funciona en local y contra Cloud Run.
+ */
+export const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:3000/api').replace(/\/+$/, '');
+
+const CLAVE_TOKEN = 'canchaya_token';
+
+export const sesion = {
+  obtenerToken: () => localStorage.getItem(CLAVE_TOKEN),
+  guardarToken: (token) => localStorage.setItem(CLAVE_TOKEN, token),
+  borrarToken: () => localStorage.removeItem(CLAVE_TOKEN),
+};
+
+/** Error con el código HTTP y el formato { error: { codigo, mensaje, detalles } } de la API. */
+export class ApiError extends Error {
+  constructor(estado, mensaje, codigo, detalles = []) {
+    super(mensaje);
+    this.name = 'ApiError';
+    this.estado = estado;
+    this.codigo = codigo;
+    this.detalles = detalles;
+  }
+}
+
+const MENSAJES_POR_ESTADO = {
+  400: 'Los datos enviados no son válidos.',
+  401: 'Tu sesión expiró o no has iniciado sesión.',
+  403: 'No tienes permisos para esta acción.',
+  404: 'El recurso solicitado no existe.',
+  409: 'La operación entra en conflicto con datos existentes.',
+  500: 'Error interno del servidor. Intenta de nuevo más tarde.',
+};
+
+function construirQuery(params = {}) {
+  const query = new URLSearchParams();
+  Object.entries(params).forEach(([clave, valor]) => {
+    if (valor !== undefined && valor !== null && valor !== '') query.append(clave, valor);
+  });
+  const texto = query.toString();
+  return texto ? `?${texto}` : '';
+}
+
+async function solicitar(ruta, { metodo = 'GET', cuerpo, params } = {}) {
+  const cabeceras = { Accept: 'application/json' };
+  if (cuerpo !== undefined) cabeceras['Content-Type'] = 'application/json';
+  const token = sesion.obtenerToken();
+  if (token) cabeceras.Authorization = `Bearer ${token}`;
+
+  let respuesta;
+  try {
+    respuesta = await fetch(`${API_URL}${ruta}${construirQuery(params)}`, {
+      method: metodo,
+      headers: cabeceras,
+      body: cuerpo !== undefined ? JSON.stringify(cuerpo) : undefined,
+    });
+  } catch {
+    throw new ApiError(0, 'No se pudo conectar con el servidor. Revisa tu conexión o la URL de la API.', 'SIN_CONEXION');
+  }
+
+  if (respuesta.status === 204) return null;
+
+  const datos = await respuesta.json().catch(() => null);
+
+  if (!respuesta.ok) {
+    const error = datos?.error ?? {};
+    if (respuesta.status === 401) {
+      sesion.borrarToken();
+      window.dispatchEvent(new Event('canchaya:sesion-expirada'));
+    }
+    throw new ApiError(
+      respuesta.status,
+      error.mensaje || datos?.mensaje || MENSAJES_POR_ESTADO[respuesta.status] || `Error ${respuesta.status}`,
+      error.codigo,
+      error.detalles || [],
+    );
+  }
+
+  return datos;
+}
+
+/** Acepta respuestas tipo arreglo o envueltas ({ datos: [...] }, { data: [...] }, etc.). */
+function comoLista(datos, ...claves) {
+  if (Array.isArray(datos)) return datos;
+  for (const clave of [...claves, 'datos', 'data', 'items', 'resultados']) {
+    if (Array.isArray(datos?.[clave])) return datos[clave];
+  }
+  return [];
+}
+
+/** Acepta el objeto directo o envuelto ({ datos: {...} }). */
+function comoObjeto(datos, clave) {
+  return datos?.[clave] ?? datos?.datos ?? datos?.data ?? datos;
+}
+
+export const authApi = {
+  login: (email, password) => solicitar('/auth/login', { metodo: 'POST', cuerpo: { email, password } }),
+};
+
+export const canchasApi = {
+  listar: async (filtros) => comoLista(await solicitar('/canchas', { params: filtros }), 'canchas'),
+  obtener: async (id) => comoObjeto(await solicitar(`/canchas/${id}`), 'cancha'),
+  disponibilidad: async (id, fecha) => {
+    const datos = await solicitar(`/canchas/${id}/disponibilidad`, { params: { fecha } });
+    return comoLista(datos, 'ocupados', 'horariosOcupados', 'reservas');
+  },
+  crear: async (cancha) => comoObjeto(await solicitar('/canchas', { metodo: 'POST', cuerpo: cancha }), 'cancha'),
+  actualizar: async (id, cancha) =>
+    comoObjeto(await solicitar(`/canchas/${id}`, { metodo: 'PUT', cuerpo: cancha }), 'cancha'),
+  eliminar: (id) => solicitar(`/canchas/${id}`, { metodo: 'DELETE' }),
+};
+
+export const reservasApi = {
+  listar: async (filtros) => comoLista(await solicitar('/reservas', { params: filtros }), 'reservas'),
+  obtener: async (id) => comoObjeto(await solicitar(`/reservas/${id}`), 'reserva'),
+  crear: async (reserva) => comoObjeto(await solicitar('/reservas', { metodo: 'POST', cuerpo: reserva }), 'reserva'),
+  actualizar: async (id, reserva) =>
+    comoObjeto(await solicitar(`/reservas/${id}`, { metodo: 'PUT', cuerpo: reserva }), 'reserva'),
+  cancelar: async (id) => comoObjeto(await solicitar(`/reservas/${id}/cancelar`, { metodo: 'PATCH' }), 'reserva'),
+  eliminar: (id) => solicitar(`/reservas/${id}`, { metodo: 'DELETE' }),
+};
+
+export const saludApi = {
+  verificar: () => solicitar('/health'),
+};
