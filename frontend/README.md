@@ -1,18 +1,16 @@
-# Frontend · CanchaYa (Actividad 2)
+# Frontend CanchaYa
 
-Aplicación web de una sola página (SPA) construida con **React 18 + Vite + Tailwind CSS 4 + React Router**. Consume la API REST de CanchaYa (Actividad 3) y se despliega en **Firebase Hosting** (Actividad 4).
+Aplicación web de una sola página (SPA) construida con **React 18 + Vite + Tailwind CSS 4 + React Router**. Consume la API REST de CanchaYa y se despliega en **Firebase Hosting**
 
 Responsable (A): Yesid Puentes ([@yesidpuentes-lang](https://github.com/yesidpuentes-lang)) · Apoyo: Camilo 
 
-## Cómo cumple la rúbrica de la Actividad 2
+## Características técnicas
 
-| Criterio de la rúbrica | Dónde se cumple |
-|---|---|
-| Interfaz responsiva (móvil, tableta, escritorio) | Tailwind *mobile-first* con *breakpoints* `sm`, `md` y `lg`; menú hamburguesa en móvil (`components/Navbar.jsx`), grillas de 1 → 2 → 3 columnas, tablas con desplazamiento horizontal. |
-| Validaciones en el lado del cliente | `utils/validaciones.js`: campos obligatorios, longitud del nombre, celular colombiano de 10 dígitos, fecha no pasada, `horaFin > horaInicio`, horario dentro de apertura/cierre, aviso de cruce con horarios ocupados, precio entero positivo, correo y contraseña. Los errores se muestran junto a cada campo con `aria-invalid` y `aria-describedby`. |
-| Mínimo 4 vistas integradas con la API | Ver tabla de vistas. Todas cargan datos con `fetch` desde la API (`services/api.js`). |
-| Framework de componentes + sistema de diseño | React (componentes funcionales y *hooks*) + Tailwind CSS. |
-| Capa desacoplada | La URL de la API se define en `VITE_API_URL`; el frontend no conoce la base de datos. |
+- **Interfaz responsiva:** adaptación a móviles, tabletas y computadores.
+- **Validaciones:** controles de formularios en el cliente.
+- **Vistas integradas:** catálogo, detalle de canchas, reservas y administración.
+- **Tecnologías:** React, Vite y Tailwind CSS.
+- **Comunicación con API:** conexión desacoplada mediante variables de entorno.
 
 ## Vistas
 
