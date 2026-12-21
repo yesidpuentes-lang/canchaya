@@ -120,7 +120,9 @@ describe('CRUD de canchas', () => {
     const conReserva = await request(app).delete(`/api/canchas/${canchaId}`).set('Authorization', `Bearer ${token}`);
     expect(conReserva.status).toBe(409);
 
-    await request(app).patch(`/api/reservas/${r.body._id}/cancelar`);
+    await request(app)
+      .patch(`/api/reservas/${r.body._id}/cancelar`)
+      .set('Authorization', `Bearer ${token}`);
     const sinReserva = await request(app).delete(`/api/canchas/${canchaId}`).set('Authorization', `Bearer ${token}`);
     expect(sinReserva.status).toBe(204);
   });
@@ -149,7 +151,9 @@ describe('CRUD de reservas y regla de horarios', () => {
 
   test('cancelar una reserva libera el horario', async () => {
     const r = await request(app).post('/api/reservas').send(reserva());
-    const cancelada = await request(app).patch(`/api/reservas/${r.body._id}/cancelar`);
+    const cancelada = await request(app)
+      .patch(`/api/reservas/${r.body._id}/cancelar`)
+      .set('Authorization', `Bearer ${token}`);
     expect(cancelada.status).toBe(200);
     expect(cancelada.body.estado).toBe('cancelada');
 
@@ -175,15 +179,24 @@ describe('CRUD de reservas y regla de horarios', () => {
     const a = await request(app).post('/api/reservas').send(reserva());
     const b = await request(app).post('/api/reservas').send(reserva({ horaInicio: '08:00', horaFin: '09:00' }));
 
-    const choque = await request(app).put(`/api/reservas/${b.body._id}`).send({ horaInicio: '20:00', horaFin: '21:00' });
+    const choque = await request(app)
+      .put(`/api/reservas/${b.body._id}`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ horaInicio: '20:00', horaFin: '21:00' });
     expect(choque.status).toBe(409);
 
-    const ok = await request(app).put(`/api/reservas/${b.body._id}`).send({ horaInicio: '08:00', horaFin: '09:30' });
+    const ok = await request(app)
+      .put(`/api/reservas/${b.body._id}`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ horaInicio: '08:00', horaFin: '09:30' });
     expect(ok.status).toBe(200);
     expect(ok.body.valorTotal).toBe(120000);
 
     // Cambiar solo el nombre de la propia reserva no choca consigo misma.
-    const mismo = await request(app).put(`/api/reservas/${a.body._id}`).send({ clienteNombre: 'Nuevo Nombre' });
+    const mismo = await request(app)
+      .put(`/api/reservas/${a.body._id}`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ clienteNombre: 'Nuevo Nombre' });
     expect(mismo.status).toBe(200);
   });
 
@@ -193,12 +206,18 @@ describe('CRUD de reservas y regla de horarios', () => {
 
     const borrar = await request(app).delete(`/api/reservas/${r.body._id}`).set('Authorization', `Bearer ${token}`);
     expect(borrar.status).toBe(204);
-    expect((await request(app).get(`/api/reservas/${r.body._id}`)).status).toBe(404);
+    const consulta = await request(app)
+      .get(`/api/reservas/${r.body._id}`)
+      .set('Authorization', `Bearer ${token}`);
+
+    expect(consulta.status).toBe(404);
   });
 
   test('lista reservas filtradas por cancha y fecha', async () => {
     await request(app).post('/api/reservas').send(reserva());
-    const res = await request(app).get(`/api/reservas?cancha=${canchaId}&fecha=${FECHA}`);
+    const res = await request(app)
+      .get(`/api/reservas?cancha=${canchaId}&fecha=${FECHA}`)
+      .set('Authorization', `Bearer ${token}`);
     expect(res.status).toBe(200);
     expect(res.body).toHaveLength(1);
 
