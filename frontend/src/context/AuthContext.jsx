@@ -43,7 +43,7 @@ export function AuthProvider({ children }) {
   }, []);
 
   const valor = useMemo(
-    () => ({ usuario, esAdmin: usuario?.rol === 'admin' || Boolean(usuario && !usuario.rol), iniciarSesion, cerrarSesion }),
+    () => ({ usuario, esAdmin: usuario?.rol === 'admin', iniciarSesion, cerrarSesion }),
     [usuario, iniciarSesion, cerrarSesion],
   );
 
