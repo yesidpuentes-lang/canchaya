@@ -37,9 +37,13 @@ export default function Inicio() {
   const hoy = hoyISO();
   const { esAdmin } = useAuth();
 
-  const { datos, cargando, error, recargar } = useApi(
-    () => Promise.all([canchasApi.listar(), reservasApi.listar({ fecha: hoy })]),
-    [hoy],
+   const { datos, cargando, error, recargar } = useApi(
+    () =>
+      Promise.all([
+        canchasApi.listar(),
+        esAdmin ? reservasApi.listar({ fecha: hoy }) : Promise.resolve([]),
+      ]),
+    [hoy, esAdmin],
   );
 
   const [canchas = [], reservas = []] = datos ?? [];
@@ -237,6 +241,7 @@ export default function Inicio() {
       </section>
 
       {/* RESUMEN Y AGENDA */}
+      {esAdmin ? (
       <section className="rounded-3xl bg-slate-100/80 p-5 sm:p-8">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
           <div>
@@ -368,7 +373,40 @@ export default function Inicio() {
             </div>
           </>
         )}
-      </section>
+       </section>
+) : (
+  <section className="rounded-3xl bg-slate-100/80 p-8 sm:p-12">
+    <div className="mx-auto max-w-2xl text-center">
+      <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-700">
+        Actividad de CanchaYa
+      </p>
+
+      <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900">
+        ¿Listo para jugar?
+      </h2>
+
+      <p className="mx-auto mt-3 max-w-xl text-base leading-relaxed text-slate-600">
+        Explora nuestras canchas y encuentra el espacio ideal para tu próximo partido.
+      </p>
+
+      <div className="mt-7 flex flex-wrap justify-center gap-3">
+        <Link
+          to="/canchas"
+          className="rounded-xl bg-emerald-600 px-6 py-3 text-sm font-bold text-white transition hover:bg-emerald-700"
+        >
+          Explorar canchas
+        </Link>
+
+        <Link
+          to="/reservar"
+          className="rounded-xl border border-slate-300 bg-white px-6 py-3 text-sm font-bold text-slate-700 transition hover:border-emerald-500 hover:text-emerald-700"
+        >
+          Crear una reserva
+        </Link>
+      </div>
+    </div>
+  </section>
+)}
     </div>
   );
 }
