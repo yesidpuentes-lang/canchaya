@@ -7,9 +7,10 @@ node_modules/
 .env.*
 !.env.example
 
-# Archivos de compilación
+# Archivos de compilación y cobertura
 dist/
 build/
+coverage/
 
 # Archivos de registro
 *.log
