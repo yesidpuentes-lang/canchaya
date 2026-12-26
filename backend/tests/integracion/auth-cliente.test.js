@@ -2,6 +2,8 @@ const request = require("supertest");
 const crearApp = require("../../src/app");
 const Usuario = require("../../src/models/Usuario");
 const { conectarBdPruebas, limpiarBd, cerrarBdPruebas } = require("../helpers");
+const mongoose = require("mongoose");
+const Inasistencia = require("../../src/models/Inasistencia");
 
 const app = crearApp();
 
@@ -11,6 +13,7 @@ const ADMIN = {
 };
 
 const TELEFONO = "3001234567";
+let admin;
 
 beforeAll(async () => {
   await conectarBdPruebas();
@@ -18,7 +21,7 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   await limpiarBd();
-  await Usuario.create({ nombre: "Admin", ...ADMIN });
+  admin = await Usuario.create({ nombre: "Admin", ...ADMIN });
 });
 
 afterAll(async () => {
@@ -160,6 +163,44 @@ describe("Autenticación de clientes mediante OTP", () => {
     expect(exitosas).toHaveLength(1);
     expect(rechazadas).toHaveLength(1);
     expect(exitosas[0].body.token).toEqual(expect.any(String));
+  });
+
+  test("bloquea solicitar y verificar OTP cuando el teléfono tiene dos inasistencias vigentes", async () => {
+    const solicitud = await request(app)
+      .post("/api/auth/cliente/solicitar-codigo")
+      .send({ telefono: TELEFONO });
+
+    expect(solicitud.status).toBe(200);
+
+    await Inasistencia.create([
+      {
+        reserva: new mongoose.Types.ObjectId(),
+        telefono: TELEFONO,
+        registradaPor: admin._id,
+      },
+      {
+        reserva: new mongoose.Types.ObjectId(),
+        telefono: TELEFONO,
+        registradaPor: admin._id,
+      },
+    ]);
+
+    const nuevaSolicitud = await request(app)
+      .post("/api/auth/cliente/solicitar-codigo")
+      .send({ telefono: TELEFONO });
+
+    expect(nuevaSolicitud.status).toBe(403);
+    expect(nuevaSolicitud.body.error.codigo).toBe("PROHIBIDO");
+
+    const verificacion = await request(app)
+      .post("/api/auth/cliente/verificar-codigo")
+      .send({
+        telefono: TELEFONO,
+        codigo: solicitud.body.codigoDemo,
+      });
+
+    expect(verificacion.status).toBe(403);
+    expect(verificacion.body.error.codigo).toBe("PROHIBIDO");
   });
 
   test("impide solicitar otro código antes de 60 segundos", async () => {

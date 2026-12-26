@@ -5,6 +5,7 @@ const jwt = require("jsonwebtoken");
 const config = require("../config");
 const CodigoOTP = require("../models/CodigoOTP");
 const ApiError = require("../utils/ApiError");
+const inasistenciasService = require("./inasistencias.service");
 
 function generarCodigo() {
   return crypto.randomInt(100000, 1000000).toString();
@@ -18,7 +19,20 @@ function calcularEliminacion() {
   return new Date(Date.now() + 60 * 60 * 1000);
 }
 
+async function validarBloqueo(telefono) {
+  const bloqueo = await inasistenciasService.obtenerBloqueo(telefono);
+
+  if (bloqueo) {
+    throw ApiError.prohibido(
+      `Su número está bloqueado por inasistencias hasta ${bloqueo.bloqueadoHasta.toLocaleString(
+        "es-CO"
+      )}.`
+    );
+  }
+}
+
 async function solicitarCodigo(telefono) {
+  await validarBloqueo(telefono);
   const ahora = new Date();
   const codigo = generarCodigo();
   const codigoHash = await bcrypt.hash(codigo, 10);
@@ -116,6 +130,7 @@ async function solicitarCodigo(telefono) {
 }
 
 async function verificarCodigo(telefono, codigo) {
+  await validarBloqueo(telefono);
   const ahora = new Date();
 
   const registro = await CodigoOTP.findOneAndUpdate(

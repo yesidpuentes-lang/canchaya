@@ -1,14 +1,18 @@
-const jwt = require('jsonwebtoken');
-const config = require('../config');
-const ApiError = require('../utils/ApiError');
+const jwt = require("jsonwebtoken");
+const config = require("../config");
+const ApiError = require("../utils/ApiError");
 
 /** Exige un JWT válido en Authorization: Bearer <token>. */
 function requiereAuth(req, _res, next) {
-  const cabecera = req.headers.authorization || '';
-  const [tipo, token] = cabecera.split(' ');
+  const cabecera = req.headers.authorization || "";
+  const [tipo, token] = cabecera.split(" ");
 
-  if (tipo !== 'Bearer' || !token) {
-    return next(ApiError.noAutenticado('Falta el token. Envíe la cabecera Authorization: Bearer <token>.'));
+  if (tipo !== "Bearer" || !token) {
+    return next(
+      ApiError.noAutenticado(
+        "Falta el token. Envíe la cabecera Authorization: Bearer <token>."
+      )
+    );
   }
 
   try {
@@ -30,9 +34,10 @@ function requiereAuth(req, _res, next) {
 
     return next();
   } catch (err) {
-    const mensaje = err.name === 'TokenExpiredError'
-      ? 'El token expiró. Inicie sesión de nuevo.'
-      : 'Token inválido.';
+    const mensaje =
+      err.name === "TokenExpiredError"
+        ? "El token expiró. Inicie sesión de nuevo."
+        : "Token inválido.";
 
     return next(ApiError.noAutenticado(mensaje));
   }
@@ -51,7 +56,11 @@ function requiereRol(...roles) {
 
 /** Exige un token exclusivo de administrador. */
 function requiereAdmin(req, _res, next) {
-  if (!req.usuario || req.usuario.tipoToken !== 'admin' || req.usuario.rol !== 'admin') {
+  if (
+    !req.usuario ||
+    req.usuario.tipoToken !== "admin" ||
+    req.usuario.rol !== "admin"
+  ) {
     return next(ApiError.prohibido());
   }
 
@@ -63,15 +72,35 @@ function requiereCliente(req, _res, next) {
   const telefono = req.usuario?.telefono;
 
   if (
-    req.usuario?.tipoToken !== 'cliente'
-    || typeof telefono !== 'string'
-    || !/^\d{7,10}$/.test(telefono)
+    req.usuario?.tipoToken !== "cliente" ||
+    typeof telefono !== "string" ||
+    !/^\d{7,10}$/.test(telefono)
   ) {
     return next(ApiError.prohibido());
   }
 
   req.cliente = { telefono };
   return next();
+}
+
+/** Permite administrar reservas a administradores y clientes autenticados. */
+function requiereAdminOCliente(req, _res, next) {
+  if (req.usuario?.tipoToken === "admin" && req.usuario?.rol === "admin") {
+    return next();
+  }
+
+  const telefono = req.usuario?.telefono;
+
+  if (
+    req.usuario?.tipoToken === "cliente" &&
+    typeof telefono === "string" &&
+    /^\d{7,10}$/.test(telefono)
+  ) {
+    req.cliente = { telefono };
+    return next();
+  }
+
+  return next(ApiError.prohibido());
 }
 
 module.exports = {
@@ -81,4 +110,6 @@ module.exports = {
   requiereCliente,
   soloAdmin: [requiereAuth, requiereAdmin],
   soloCliente: [requiereAuth, requiereCliente],
+  requiereAdminOCliente,
+  soloAdminOCliente: [requiereAuth, requiereAdminOCliente],
 };
