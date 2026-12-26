@@ -1,12 +1,21 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { authApi, sesion } from '../services/api';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
+import { authApi, sesion } from "../services/api";
 
 const AuthContext = createContext(null);
 
 /** Lee el payload de un JWT sin validarlo (la validación real la hace la API). */
 function leerToken(token) {
   try {
-    const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+    const payload = JSON.parse(
+      atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))
+    );
     if (payload.exp && payload.exp * 1000 < Date.now()) return null;
     return payload;
   } catch {
@@ -28,14 +37,15 @@ export function AuthProvider({ children }) {
   }, []);
 
   useEffect(() => {
-    window.addEventListener('canchaya:sesion-expirada', cerrarSesion);
-    return () => window.removeEventListener('canchaya:sesion-expirada', cerrarSesion);
+    window.addEventListener("canchaya:sesion-expirada", cerrarSesion);
+    return () =>
+      window.removeEventListener("canchaya:sesion-expirada", cerrarSesion);
   }, [cerrarSesion]);
 
   const iniciarSesion = useCallback(async (email, password) => {
     const respuesta = await authApi.login(email, password);
     const token = respuesta?.token ?? respuesta?.datos?.token;
-    if (!token) throw new Error('La API no devolvió un token.');
+    if (!token) throw new Error("La API no devolvió un token.");
     sesion.guardarToken(token);
     const datos = { ...leerToken(token), ...(respuesta.usuario ?? {}) };
     setUsuario(datos);
@@ -43,8 +53,13 @@ export function AuthProvider({ children }) {
   }, []);
 
   const valor = useMemo(
-    () => ({ usuario, esAdmin: usuario?.rol === 'admin', iniciarSesion, cerrarSesion }),
-    [usuario, iniciarSesion, cerrarSesion],
+    () => ({
+      usuario,
+      esAdmin: usuario?.rol === "admin" && usuario?.tipoToken === "admin",
+      iniciarSesion,
+      cerrarSesion,
+    }),
+    [usuario, iniciarSesion, cerrarSesion]
   );
 
   return <AuthContext.Provider value={valor}>{children}</AuthContext.Provider>;
@@ -52,6 +67,7 @@ export function AuthProvider({ children }) {
 
 export function useAuth() {
   const contexto = useContext(AuthContext);
-  if (!contexto) throw new Error('useAuth debe usarse dentro de <AuthProvider>');
+  if (!contexto)
+    throw new Error("useAuth debe usarse dentro de <AuthProvider>");
   return contexto;
 }
