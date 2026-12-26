@@ -9,7 +9,7 @@ async function login(email, password) {
   if (!usuario || !(await usuario.compararPassword(password))) {
     throw new ApiError(401, 'CREDENCIALES_INVALIDAS', 'Email o contraseña incorrectos.');
   }
-  const token = jwt.sign({ sub: usuario._id.toString(), email: usuario.email, rol: usuario.rol }, config.jwtSecret, {
+  const token = jwt.sign({ sub: usuario._id.toString(), email: usuario.email, rol: usuario.rol, tipoToken: 'admin' }, config.jwtSecret, {
     expiresIn: config.jwtExpiraEn,
   });
   return {

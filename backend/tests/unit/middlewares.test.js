@@ -9,7 +9,12 @@ const jwt = require('jsonwebtoken');
 const mongoose = require('mongoose');
 const config = require('../../src/config');
 const ApiError = require('../../src/utils/ApiError');
-const { requiereAuth, requiereRol } = require('../../src/middlewares/auth');
+const {
+  requiereAuth,
+  requiereRol,
+  requiereAdmin,
+  requiereCliente,
+} = require('../../src/middlewares/auth');
 const { manejadorErrores, rutaNoEncontrada } = require('../../src/middlewares/errores');
 
 function resSimulada() {
@@ -63,6 +68,88 @@ describe('requiereAuth (JWT)', () => {
     const nextOk = jest.fn();
     requiereRol('admin')({ usuario: { id: 'u1', rol: 'admin' } }, {}, nextOk);
     expect(nextOk).toHaveBeenCalledWith();
+  });
+});
+
+describe('Separación de tokens', () => {
+  test('requiereAdmin acepta únicamente tokens administrativos', () => {
+    const nextAdmin = jest.fn();
+
+    requiereAdmin({
+      usuario: { id: 'u1', rol: 'admin', tipoToken: 'admin' },
+    }, {}, nextAdmin);
+
+    expect(nextAdmin).toHaveBeenCalledWith();
+
+    const nextCliente = jest.fn();
+
+    requiereAdmin({
+      usuario: { id: 'c1', rol: undefined, tipoToken: 'cliente', telefono: '3001234567' },
+    }, {}, nextCliente);
+
+    expect(nextCliente.mock.calls[0][0]).toMatchObject({
+      status: 403,
+      codigo: 'PROHIBIDO',
+    });
+  });
+
+  test('requiereAdmin rechaza tokens antiguos sin tipoToken', () => {
+    const next = jest.fn();
+
+    requiereAdmin({
+      usuario: { id: 'u1', rol: 'admin' },
+    }, {}, next);
+
+    expect(next.mock.calls[0][0]).toMatchObject({
+      status: 403,
+      codigo: 'PROHIBIDO',
+    });
+  });
+
+  test('requiereCliente acepta un cliente con teléfono válido', () => {
+    const next = jest.fn();
+    const req = {
+      usuario: {
+        id: '3001234567',
+        tipoToken: 'cliente',
+        telefono: '3001234567',
+      },
+    };
+
+    requiereCliente(req, {}, next);
+
+    expect(next).toHaveBeenCalledWith();
+    expect(req.cliente).toEqual({ telefono: '3001234567' });
+  });
+
+  test('requiereCliente rechaza tokens administrativos', () => {
+    const next = jest.fn();
+
+    requiereCliente({
+      usuario: { id: 'u1', rol: 'admin', tipoToken: 'admin' },
+    }, {}, next);
+
+    expect(next.mock.calls[0][0]).toMatchObject({
+      status: 403,
+      codigo: 'PROHIBIDO',
+    });
+  });
+
+  test('requiereCliente rechaza teléfonos inválidos', () => {
+    const next = jest.fn();
+
+    requiereCliente({
+      usuario: {
+        id: 'cliente1',
+        tipoToken: 'cliente',
+        telefono: '123',
+      },
+    }, {}, next);
+
+    expect(next.mock.calls[0][0]).toMatchObject({
+      status: 403,
+      codigo: 'PROHIBIDO',
+    });
   });
 });
 
