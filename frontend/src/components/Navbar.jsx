@@ -1,35 +1,44 @@
-
-import { useState } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { useState } from "react";
+import { Link, NavLink, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 
 const enlaces = [
-  { a: '/', texto: 'Inicio', fin: true },
-  { a: '/canchas', texto: 'Explorar canchas' },
+  { a: "/", texto: "Inicio", fin: true },
+  { a: "/canchas", texto: "Explorar canchas" },
 ];
 
 export default function Navbar() {
   const [abierto, setAbierto] = useState(false);
-  const { usuario, esAdmin, cerrarSesion } = useAuth();
+
+  const { esAdmin, esCliente, cerrarSesion, cerrarSesionCliente } = useAuth();
+
+  const autenticado = esAdmin || esCliente;
   const navegar = useNavigate();
 
   const cerrar = () => setAbierto(false);
 
   const salir = () => {
-    cerrarSesion();
+    if (esAdmin) {
+      cerrarSesion();
+    } else if (esCliente) {
+      cerrarSesionCliente();
+    }
+
     cerrar();
-    navegar('/');
+    navegar("/");
   };
 
   const todos = esAdmin
-    ? [...enlaces, { a: '/admin/canchas/nueva', texto: 'Nueva cancha' }]
+    ? [...enlaces, { a: "/admin/canchas/nueva", texto: "Nueva cancha" }]
+    : esCliente
+    ? [...enlaces, { a: "/mis-reservas", texto: "Mis reservas" }]
     : enlaces;
 
   const claseEnlace = ({ isActive }) =>
     `rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
       isActive
-        ? 'bg-emerald-50 text-emerald-800'
-        : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+        ? "bg-emerald-50 text-emerald-800"
+        : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
     }`;
 
   return (
@@ -38,16 +47,8 @@ export default function Navbar() {
         className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8"
         aria-label="Navegación principal"
       >
-        <Link
-          to="/"
-          className="flex items-center gap-2.5"
-          onClick={cerrar}
-        >
-          <img
-            src="/favicon.svg"
-            alt=""
-            className="h-10 w-10"
-          />
+        <Link to="/" className="flex items-center gap-2.5" onClick={cerrar}>
+          <img src="/favicon.svg" alt="" className="h-10 w-10" />
           <span className="text-xl font-extrabold tracking-tight text-slate-900">
             Cancha<span className="text-emerald-600">Ya</span>
           </span>
@@ -55,12 +56,7 @@ export default function Navbar() {
 
         <div className="hidden items-center gap-2 md:flex">
           {todos.map((e) => (
-            <NavLink
-              key={e.a}
-              to={e.a}
-              end={e.fin}
-              className={claseEnlace}
-            >
+            <NavLink key={e.a} to={e.a} end={e.fin} className={claseEnlace}>
               {e.texto}
             </NavLink>
           ))}
@@ -72,7 +68,7 @@ export default function Navbar() {
             Reservar ahora
           </Link>
 
-          {usuario ? (
+          {autenticado ? (
             <button
               type="button"
               onClick={salir}
@@ -95,7 +91,7 @@ export default function Navbar() {
           className="rounded-xl p-2 text-slate-700 transition hover:bg-slate-100 md:hidden"
           aria-expanded={abierto}
           aria-controls="menu-principal"
-          aria-label={abierto ? 'Cerrar menú' : 'Abrir menú'}
+          aria-label={abierto ? "Cerrar menú" : "Abrir menú"}
           onClick={() => setAbierto((v) => !v)}
         >
           <svg
@@ -128,8 +124,8 @@ export default function Navbar() {
               className={({ isActive }) =>
                 `block rounded-xl px-4 py-3 text-sm font-semibold ${
                   isActive
-                    ? 'bg-emerald-50 text-emerald-800'
-                    : 'text-slate-600 hover:bg-slate-50'
+                    ? "bg-emerald-50 text-emerald-800"
+                    : "text-slate-600 hover:bg-slate-50"
                 }`
               }
               onClick={cerrar}
@@ -146,7 +142,7 @@ export default function Navbar() {
             Reservar ahora
           </Link>
 
-          {usuario ? (
+          {autenticado ? (
             <button
               type="button"
               onClick={salir}

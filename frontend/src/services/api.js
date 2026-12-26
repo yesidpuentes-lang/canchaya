@@ -188,26 +188,49 @@ export const canchasApi = {
 };
 
 export const reservasApi = {
-  listar: async (filtros) =>
-    comoLista(await solicitar("/reservas", { params: filtros }), "reservas"),
-  obtener: async (id) =>
-    comoObjeto(await solicitar(`/reservas/${id}`), "reserva"),
-  crear: async (reserva) =>
+  listar: async (filtros = {}, { tipoSesion = "admin" } = {}) =>
+    comoLista(
+      await solicitar("/reservas", { params: filtros, tipoSesion }),
+      "reservas"
+    ),
+
+  obtener: async (id, { tipoSesion = "admin" } = {}) =>
+    comoObjeto(await solicitar(`/reservas/${id}`, { tipoSesion }), "reserva"),
+
+  crear: async (reserva, { tipoSesion = "admin" } = {}) =>
     comoObjeto(
-      await solicitar("/reservas", { metodo: "POST", cuerpo: reserva }),
+      await solicitar("/reservas", {
+        metodo: "POST",
+        cuerpo: reserva,
+        tipoSesion,
+      }),
       "reserva"
     ),
-  actualizar: async (id, reserva) =>
+
+  actualizar: async (id, reserva, { tipoSesion = "admin" } = {}) =>
     comoObjeto(
-      await solicitar(`/reservas/${id}`, { metodo: "PUT", cuerpo: reserva }),
+      await solicitar(`/reservas/${id}`, {
+        metodo: "PUT",
+        cuerpo: reserva,
+        tipoSesion,
+      }),
       "reserva"
     ),
-  cancelar: async (id) =>
+
+  cancelar: async (id, { tipoSesion = "admin" } = {}) =>
     comoObjeto(
-      await solicitar(`/reservas/${id}/cancelar`, { metodo: "PATCH" }),
+      await solicitar(`/reservas/${id}/cancelar`, {
+        metodo: "PATCH",
+        tipoSesion,
+      }),
       "reserva"
     ),
-  eliminar: (id) => solicitar(`/reservas/${id}`, { metodo: "DELETE" }),
+
+  eliminar: (id, { tipoSesion = "admin" } = {}) =>
+    solicitar(`/reservas/${id}`, {
+      metodo: "DELETE",
+      tipoSesion,
+    }),
 };
 
 export const saludApi = {
