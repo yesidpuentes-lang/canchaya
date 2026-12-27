@@ -29,7 +29,11 @@ export default function Navbar() {
   };
 
   const todos = esAdmin
-    ? [...enlaces, { a: "/admin/canchas/nueva", texto: "Nueva cancha" }]
+    ? [
+        ...enlaces,
+        { a: "/admin/reservas", texto: "Historial de reservas" },
+        { a: "/admin/canchas/nueva", texto: "Nueva cancha" },
+      ]
     : esCliente
     ? [...enlaces, { a: "/mis-reservas", texto: "Mis reservas" }]
     : enlaces;
