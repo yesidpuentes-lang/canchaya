@@ -9,6 +9,7 @@ import Inicio from "./pages/Inicio";
 import Login from "./pages/Login";
 import NoEncontrado from "./pages/NoEncontrado";
 import MisReservas from "./pages/MisReservas";
+import HistorialReservas from "./pages/HistorialReservas";
 
 export default function App() {
   return (
@@ -24,6 +25,14 @@ export default function App() {
         <Route path="reservar" element={<FormularioReserva />} />
         <Route path="reservas/:id/editar" element={<FormularioReserva />} />
         <Route path="mis-reservas" element={<MisReservas />} />
+        <Route
+          path="admin/reservas"
+          element={
+            <RutaAdmin>
+              <HistorialReservas />
+            </RutaAdmin>
+          }
+        />
         <Route
           path="admin/canchas/nueva"
           element={
