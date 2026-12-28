@@ -5,6 +5,8 @@ const { conectarBdPruebas, limpiarBd, cerrarBdPruebas } = require("../helpers");
 const mongoose = require("mongoose");
 const Inasistencia = require("../../src/models/Inasistencia");
 
+const config = require("../../src/config");
+
 const app = crearApp();
 
 const ADMIN = {
@@ -39,6 +41,20 @@ describe("Autenticación de clientes mediante OTP", () => {
       "Código generado. Verifique su teléfono para continuar."
     );
     expect(res.body.codigoDemo).toMatch(/^\d{6}$/);
+  });
+
+  test("con OTP_MODO_DEMO apagado el código no se expone en la respuesta", async () => {
+    config.otpModoDemo = false;
+    try {
+      const res = await request(app)
+        .post("/api/auth/cliente/solicitar-codigo")
+        .send({ telefono: TELEFONO });
+
+      expect(res.status).toBe(200);
+      expect(res.body).not.toHaveProperty("codigoDemo");
+    } finally {
+      config.otpModoDemo = true;
+    }
   });
 
   test("solicitar código con teléfono inválido responde 400", async () => {

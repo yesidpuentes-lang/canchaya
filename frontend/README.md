@@ -207,7 +207,7 @@ El despliegue requiere tener Firebase CLI instalado y contar con permisos sobre 
 
 Frontend CanchaYa:
 
-https://canchaya-cun1890.web.app
+https://canchaya-2026.web.app
 
 ## Estructura del proyecto
 
