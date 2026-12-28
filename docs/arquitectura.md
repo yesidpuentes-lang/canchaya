@@ -340,7 +340,7 @@ La documentación final de endpoints se publicará con Swagger/OpenAPI en la Act
 | Camilo ([@VIPER1890](https://github.com/VIPER1890)) | Arquitectura y Nube · Backend | 1 (Arquitectura), 3 (Backend), 4 (Nube) |
 | Yesid Puentes ([@yesidpuentes-lang](https://github.com/yesidpuentes-lang)) | Frontend · QA / Validación | 2 (Frontend), 5 (Pruebas), 6 (Video) |
 
-La matriz RACI completa por tarea está en [`docs/matriz-roles.md`](matriz-roles.md) y la forma de trabajo con ramas y commits en [`CONTRIBUTING.md`](https://github.com/VIPER1890/reservas-canchas-cun/blob/develop/CONTRIBUTING.md).
+La matriz RACI completa por tarea está en [`docs/matriz-roles.md`](matriz-roles.md).
 
 ## 11. Decisiones de arquitectura y riesgos
 

@@ -10,7 +10,7 @@
 | Camilo | [@VIPER1890](https://github.com/VIPER1890) | Arquitectura y Nube · Backend | Revisión de código del frontend |
 | Yesid Puentes | [@yesidpuentes-lang](https://github.com/yesidpuentes-lang) | Frontend · QA / Validación | Revisión de código del backend |
 
-Cada integrante es el responsable final (A) de **tres actividades** y apoya activamente en las otras tres, lo que da una distribución equitativa del trabajo.
+Al inicio del proyecto se acordó que cada integrante fuera responsable final (A) de **tres actividades** y apoyo en las otras tres. Este documento muestra esa asignación y, después, lo que hizo cada uno.
 
 ## Leyenda RACI
 
@@ -19,7 +19,7 @@ Cada integrante es el responsable final (A) de **tres actividades** y apoya acti
 - **C (Consultado):** aporta opinión o revisión antes de cerrar.
 - **I (Informado):** se le comunica el avance.
 
-## Matriz RACI por actividad
+## Asignación acordada (matriz RACI)
 
 | # | Actividad / tarea | Camilo | Yesid |
 |---|---|:---:|:---:|
@@ -61,13 +61,35 @@ Cada integrante es el responsable final (A) de **tres actividades** y apoya acti
 | 6.4 | Edición y publicación en YouTube (público o no listado) | I | R/A |
 | — | **Informe final en PDF** (consolidación) | R | R/A |
 
-## Resumen de carga
+## Resumen de la asignación
 
-| Integrante | Actividades donde es responsable final (A) | Tareas donde ejecuta (R) |
+| Integrante | Actividades donde es responsable final (A) | Tareas asignadas como ejecutor (R) |
 |---|---|---|
 | Camilo | 1, 3, 4 | 17 |
 | Yesid Puentes | 2, 5, 6 | 16 |
 
+## Trabajo realizado
+
+Resumen según el historial de commits de los dos repositorios, con corte al 27 de diciembre de 2026.
+
+| Actividad | Camilo | Yesid |
+|---|---|---|
+| 1. Arquitectura | Requerimientos, diagramas C4 y de despliegue, MER y matriz de roles | Descripción del caso de negocio y documentación general |
+| 2. Frontend | Primera versión: vistas, formularios con validaciones y cliente de la API | Rediseño de la interfaz, acceso con código, Mis reservas, historial, permisos por rol y documentación |
+| 3. Backend | API, modelos, CRUD, regla de horarios, Swagger, verificación del celular, límite de reservas e inasistencias | Ampliación del esquema de MongoDB, protección de los datos iniciales y código de demostración configurable |
+| 4. Nube | Instancia principal en Google Cloud, scripts, seguridad y despliegue continuo | Publicación de la instancia de demostración |
+| 5. Pruebas | Jest, Vitest, colección Postman, Playwright y ejecución en producción | Ajuste de las pruebas de reservas con autenticación |
+| 6. Video | Pendiente de grabar | Pendiente de grabar |
+
+**Diferencias con la asignación:**
+
+- **Pruebas:** se asignaron a Yesid, pero la mayor parte se subió desde la cuenta de Camilo.
+- **Frontend:** la primera versión se subió desde la cuenta de Camilo. Yesid hizo después el rediseño y las vistas del cliente.
+- **Nube:** además de la instancia principal, Yesid publicó una segunda para la demostración.
+
 ## Evidencia de participación
 
-Ambos integrantes trabajan en ramas propias y suben sus commits con su cuenta de GitHub (ver [`CONTRIBUTING.md`](https://github.com/VIPER1890/reservas-canchas-cun/blob/develop/CONTRIBUTING.md)). La evidencia de commits se toma de la pestaña **Insights → Contributors** del repositorio y del historial `git log` para incluirla en la sección 3 del informe.
+Cada integrante sube los commits con su cuenta de GitHub. El trabajo pasó por dos repositorios:
+
+- Repositorio anterior, de desarrollo: 44 commits de Camilo y 24 de Yesid, sin contar los de unión.
+- [Este repositorio, de entrega](https://github.com/yesidpuentes-lang/canchaya/commits/develop): el historial está en la pestaña **Commits**. Camilo subió la documentación, las pruebas y las evidencias que venían del repositorio de desarrollo.

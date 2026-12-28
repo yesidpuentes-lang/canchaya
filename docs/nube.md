@@ -4,7 +4,7 @@
 >
 > Responsable (A): Camilo ([@VIPER1890](https://github.com/VIPER1890)) · Apoyo: Yesid Puentes ([@yesidpuentes-lang](https://github.com/yesidpuentes-lang)).
 
-> **Dos instancias.** El proyecto está publicado dos veces, en proyectos de Google Cloud y bases de datos distintos. La principal (<https://canchaya-cun1890.web.app>) es la que documentan las capturas de esta carpeta. La de demostración, publicada por Yesid, es <https://canchaya-2026.web.app> (API: <https://canchaya-api-586610207644.us-east1.run.app/api>). Los scripts de infraestructura y los flujos de GitHub Actions están en el [repositorio de desarrollo](https://github.com/VIPER1890/reservas-canchas-cun).
+> **Dos instancias.** El proyecto está publicado dos veces, en proyectos de Google Cloud y bases de datos distintos. La principal (<https://canchaya-cun1890.web.app>) es la que documentan las capturas de esta carpeta. La de demostración, publicada por Yesid, es <https://canchaya-2026.web.app> (API: <https://canchaya-api-586610207644.us-east1.run.app/api>). Los scripts de infraestructura y los flujos de GitHub Actions están en el repositorio de desarrollo.
 
 ## Contenido
 
@@ -34,7 +34,7 @@ Se desplegaron **los tres componentes** de CanchaYa en servicios gratuitos que c
 
 Proyecto de Google Cloud: `canchaya-cun1890` (región `us-central1`).
 
-Todo el código de infraestructura está en el repositorio: scripts en [`infra/gcp/`](https://github.com/VIPER1890/reservas-canchas-cun/tree/develop/infra/gcp) y flujo de despliegue continuo en [`.github/workflows/deploy-gcp.yml`](https://github.com/VIPER1890/reservas-canchas-cun/blob/develop/.github/workflows/deploy-gcp.yml). La guía con cada clic y comando está en [guia-despliegue-gcp.md](https://github.com/VIPER1890/reservas-canchas-cun/blob/develop/docs/guia-despliegue-gcp.md).
+El código de infraestructura está en el repositorio de desarrollo, anterior a este: scripts en `infra/gcp/` y flujo de despliegue continuo en `.github/workflows/deploy-gcp.yml`. La guía con cada clic y comando está en guia-despliegue-gcp.md.
 
 ## 2. Selección del proveedor y de los servicios gratuitos
 
@@ -189,9 +189,9 @@ El aprovisionamiento está automatizado en scripts idempotentes (se pueden ejecu
 | 5 | `infra/gcp/05-desplegar-frontend.sh` | Compila React con la URL de la API y publica en Firebase Hosting. |
 | ✓ | `infra/gcp/verificar.sh` | 17 comprobaciones de conectividad, seguridad y CORS (sección 9). |
 
-**Despliegue continuo.** El flujo [`deploy-gcp.yml`](https://github.com/VIPER1890/reservas-canchas-cun/blob/develop/.github/workflows/deploy-gcp.yml) se ejecuta al unir cambios en `main` (o a mano desde la pestaña *Actions*). Se autentica con OIDC, reutiliza los scripts 3 y 5 y termina con `verificar.sh`, cuyo resultado queda en el resumen de la ejecución. Así el código que se entrega (`main`) es siempre el que está desplegado.
+**Despliegue continuo.** El flujo `deploy-gcp.yml` se ejecuta al unir cambios en `main` (o a mano desde la pestaña *Actions*). Se autentica con OIDC, reutiliza los scripts 3 y 5 y termina con `verificar.sh`, cuyo resultado queda en el resumen de la ejecución. Así el código que se entrega (`main`) es siempre el que está desplegado.
 
-El detalle con capturas a tomar está en la [guía de despliegue](https://github.com/VIPER1890/reservas-canchas-cun/blob/develop/docs/guia-despliegue-gcp.md).
+El detalle con capturas a tomar está en la guía de despliegue.
 
 ## 9. Evidencia funcional de conectividad
 

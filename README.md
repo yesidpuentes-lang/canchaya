@@ -201,5 +201,4 @@ Consulta la documentación de cada componente para conocer sus requisitos, varia
 - **API REST:** https://canchaya-api-586610207644.us-east1.run.app/api
 - **Documentación Swagger:** https://canchaya-api-586610207644.us-east1.run.app/api/docs
 - **Instancia principal (documentada en docs/nube.md):** https://canchaya-cun1890.web.app
-- **Repositorio de desarrollo:** https://github.com/VIPER1890/reservas-canchas-cun
 

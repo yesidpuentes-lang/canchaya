@@ -14,17 +14,17 @@ Esta es la estrategia de QA, la matriz de casos de prueba y la guía para ejecut
 | API / endpoints | Postman + Newman | 34 peticiones con 113 aserciones sobre GET, POST, PUT, PATCH y DELETE, con casos exitosos y de error | `tests/postman/` | 34 |
 | Funcionales de interfaz | Playwright | Formularios, diseño responsivo (móvil, tableta y escritorio) y comunicación cliente → API en la nube | `tests/e2e/` | 10 × 3 pantallas = 30 |
 
-> Las pruebas automáticas en GitHub Actions corren en el [repositorio de desarrollo](https://github.com/VIPER1890/reservas-canchas-cun) y los resultados de producción de la matriz son de la instancia principal (<https://canchaya-cun1890.web.app>). Las pruebas de interfaz también pasaron contra la instancia de demostración (<https://canchaya-2026.web.app>) el 27/12/2026: 30 de 30. En este repositorio, las suites apuntan por defecto a la de demostración.
+> Las pruebas automáticas en GitHub Actions corren en el repositorio de desarrollo y los resultados de producción de la matriz son de la instancia principal (<https://canchaya-cun1890.web.app>). Las pruebas de interfaz también pasaron contra la instancia de demostración (<https://canchaya-2026.web.app>) el 27/12/2026: 30 de 30. En este repositorio, las suites apuntan por defecto a la de demostración.
 
 **Criterios de aceptación:** todos los casos pasan, todos los errores responden en el formato uniforme `{ "error": { "codigo", "mensaje", "detalles" } }` con el código HTTP correcto, y ninguna respuesta expone contraseñas, hashes ni trazas internas.
 
-**Integración continua:** [`backend.yml`](https://github.com/VIPER1890/reservas-canchas-cun/blob/develop/.github/workflows/backend.yml) corre Jest en cada cambio del backend y [`qa.yml`](https://github.com/VIPER1890/reservas-canchas-cun/blob/develop/.github/workflows/qa.yml) corre Vitest, Newman y Playwright en cada PR. Los reportes HTML y las capturas quedan como artefacto `reportes-qa` en la ejecución de GitHub Actions.
+**Integración continua:** `backend.yml` corre Jest en cada cambio del backend y `qa.yml` corre Vitest, Newman y Playwright en cada PR. Los reportes HTML y las capturas quedan como artefacto `reportes-qa` en la ejecución de GitHub Actions.
 
-**Producción:** [`qa-produccion.yml`](https://github.com/VIPER1890/reservas-canchas-cun/blob/develop/.github/workflows/qa-produccion.yml) corre la misma colección Postman (Newman) contra Cloud Run y las pruebas de Playwright contra Firebase Hosting, desde la pestaña Actions. Publica los reportes como artefacto y en la rama `evidencias-act5`.
+**Producción:** `qa-produccion.yml` corre la misma colección Postman (Newman) contra Cloud Run y las pruebas de Playwright contra Firebase Hosting, desde la pestaña Actions. Publica los reportes como artefacto y en la rama `evidencias-act5`.
 
 ## 2. Matriz de casos de prueba
 
-Estado: ✅ pasó. La columna **Local / CI** se verificó el 27/12/2026 con MongoDB 7 local, ya con el rediseño y la verificación del celular. La columna **Producción** se verificó el 27/12/2026, después de publicar esa versión, con el flujo `qa-produccion.yml` ([ejecución 52192936338](https://github.com/VIPER1890/reservas-canchas-cun/actions/runs/52192936338)) contra Cloud Run, MongoDB Atlas y Firebase Hosting.
+Estado: ✅ pasó. La columna **Local / CI** se verificó el 27/12/2026 con MongoDB 7 local, ya con el rediseño y la verificación del celular. La columna **Producción** se verificó el 27/12/2026, después de publicar esa versión, con el flujo `qa-produccion.yml` (ejecución 52192936338) contra Cloud Run, MongoDB Atlas y Firebase Hosting.
 
 ### 2.1 Pruebas de API (colección Postman)
 
@@ -171,7 +171,7 @@ Evidencias: [`docs/evidencias/actividad-5-pruebas/`](evidencias/actividad-5-prue
 
 ### 4.1 Contra producción desde GitHub Actions
 
-El flujo [`qa-produccion.yml`](https://github.com/VIPER1890/reservas-canchas-cun/blob/develop/.github/workflows/qa-produccion.yml) corre en el repositorio de desarrollo y prueba la instancia principal. La colección crea una cancha y una reserva de prueba y las retira al final: la cancha queda inactiva y la reserva, cancelada. La API debe tener `OTP_MODO_DEMO=true`. La primera petición espera a que la API esté lista, porque Cloud Run arranca en frío.
+El flujo `qa-produccion.yml` corre en el repositorio de desarrollo y prueba la instancia principal. La colección crea una cancha y una reserva de prueba y las retira al final: la cancha queda inactiva y la reserva, cancelada. La API debe tener `OTP_MODO_DEMO=true`. La primera petición espera a que la API esté lista, porque Cloud Run arranca en frío.
 
 ### 4.2 Postman con interfaz gráfica
 
