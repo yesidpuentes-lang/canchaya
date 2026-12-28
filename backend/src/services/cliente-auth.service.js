@@ -122,7 +122,13 @@ async function solicitarCodigo(telefono) {
     mensaje: "Código generado. Verifique su teléfono para continuar.",
   };
 
-  if (config.entorno !== "production") {
+  /*
+ if (config.entorno !== "production") {
+    respuesta.codigoDemo = codigo;
+  }
+*/
+
+  if (config.otpModoDemo) {
     respuesta.codigoDemo = codigo;
   }
 
