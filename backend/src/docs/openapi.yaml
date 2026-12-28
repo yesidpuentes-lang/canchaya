@@ -7,8 +7,10 @@ info:
     (ACA Ingeniería Web · CUN · Actividad 3).
 
     - Formato: JSON. Fechas `AAAA-MM-DD` y horas `HH:mm` en hora de Colombia (UTC-5).
-    - Las rutas con candado exigen `Authorization: Bearer <token>` de un administrador
-      (obténgalo en `POST /auth/login` y péguelo en el botón **Authorize**).
+    - Las rutas con candado exigen `Authorization: Bearer <token>`. Péguelo en el botón **Authorize**.
+      El administrador lo obtiene en `POST /auth/login`; el cliente, al verificar su celular en
+      `POST /auth/cliente/solicitar-codigo` y `POST /auth/cliente/verificar-codigo`.
+    - Las rutas de reservas aceptan los dos tokens. Un cliente solo ve y cambia las reservas de su celular.
     - Todos los errores usan el formato `{ "error": { "codigo", "mensaje", "detalles" } }`.
 servers:
   - url: /api
@@ -128,13 +130,16 @@ components:
       description: Falta el token o no es válido.
       content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
     E403:
-      description: El usuario no tiene rol de administrador.
+      description: El token no tiene permiso para la operación, o el celular está bloqueado por inasistencias.
       content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
     E404:
       description: Recurso no encontrado.
       content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
     E409:
-      description: Conflicto con el estado actual (horario ocupado, nombre duplicado, cancha con reservas).
+      description: Conflicto con el estado actual (horario ocupado, límite de reservas futuras, nombre duplicado, cancha con reservas).
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    E429:
+      description: Demasiadas solicitudes de código o intentos fallidos.
       content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
     E500:
       description: Error inesperado del servidor (sin exponer la traza).
@@ -180,6 +185,61 @@ paths:
         '400': { $ref: '#/components/responses/E400' }
         '401': { $ref: '#/components/responses/E401' }
         '500': { $ref: '#/components/responses/E500' }
+
+  /auth/cliente/solicitar-codigo:
+    post:
+      tags: [Autenticación]
+      summary: Genera un código de 6 dígitos para verificar el celular de un cliente
+      description: |
+        El código vence a los 5 minutos. Máximo 5 solicitudes por hora y una cada 60 segundos por celular.
+        No hay envío real de SMS: `codigoDemo` solo llega cuando la API corre con `OTP_MODO_DEMO=true`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [telefono]
+              properties:
+                telefono: { type: string, pattern: '^\d{7,10}$', example: '3001234567' }
+      responses:
+        '200':
+          description: Código generado.
+          content:
+            application/json:
+              example: { mensaje: Código generado. Verifique su teléfono para continuar., codigoDemo: '482913' }
+        '400': { $ref: '#/components/responses/E400' }
+        '403': { $ref: '#/components/responses/E403' }
+        '429': { $ref: '#/components/responses/E429' }
+
+  /auth/cliente/verificar-codigo:
+    post:
+      tags: [Autenticación]
+      summary: Verifica el código y devuelve un JWT de cliente (30 minutos)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [telefono, codigo]
+              properties:
+                telefono: { type: string, pattern: '^\d{7,10}$', example: '3001234567' }
+                codigo: { type: string, pattern: '^\d{6}$', example: '482913' }
+      responses:
+        '200':
+          description: Celular verificado.
+          content:
+            application/json:
+              example:
+                token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+                tipo: Bearer
+                expiraEn: 30m
+                cliente: { telefono: '3001234567' }
+        '400': { $ref: '#/components/responses/E400' }
+        '401': { $ref: '#/components/responses/E401' }
+        '403': { $ref: '#/components/responses/E403' }
+        '429': { $ref: '#/components/responses/E429' }
 
   /auth/perfil:
     get:
@@ -255,10 +315,10 @@ paths:
         '409': { $ref: '#/components/responses/E409' }
     delete:
       tags: [Canchas]
-      summary: Elimina una cancha sin reservas confirmadas pendientes (administrador)
+      summary: Retira una cancha sin reservas confirmadas pendientes (administrador)
       security: [{ bearerAuth: [] }]
       responses:
-        '204': { description: Cancha eliminada (y sus reservas pasadas o canceladas). }
+        '204': { description: La cancha queda inactiva; se conserva con su historial de reservas. }
         '400': { $ref: '#/components/responses/E400' }
         '401': { $ref: '#/components/responses/E401' }
         '403': { $ref: '#/components/responses/E403' }
@@ -282,7 +342,8 @@ paths:
   /reservas:
     get:
       tags: [Reservas]
-      summary: Lista reservas con filtros
+      summary: Lista reservas con filtros (administrador, todas; cliente, solo las suyas)
+      security: [{ bearerAuth: [] }]
       parameters:
         - { name: cancha, in: query, schema: { type: string } }
         - { name: fecha, in: query, schema: { type: string, example: '2027-02-20' } }
@@ -294,13 +355,16 @@ paths:
           description: Reservas ordenadas por fecha y hora, con la cancha poblada.
           content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Reserva' } } } }
         '400': { $ref: '#/components/responses/E400' }
+        '401': { $ref: '#/components/responses/E401' }
     post:
       tags: [Reservas]
       summary: Crea una reserva validando disponibilidad
+      security: [{ bearerAuth: [] }]
       description: |
         Reglas: `horaFin > horaInicio`, dentro del horario de la cancha, no en el pasado
         y sin cruce con otra reserva confirmada de la misma cancha y fecha (409 `HORARIO_OCUPADO`).
-        `valorTotal` se calcula en el servidor.
+        Cada celular puede tener máximo 2 reservas futuras confirmadas (409 `LIMITE_RESERVAS_FUTURAS`).
+        Con token de cliente, el celular se toma del token. `valorTotal` se calcula en el servidor.
       requestBody:
         required: true
         content:
@@ -308,12 +372,14 @@ paths:
             schema:
               allOf:
                 - $ref: '#/components/schemas/ReservaEntrada'
-                - required: [cancha, clienteNombre, clienteTelefono, fecha, horaInicio, horaFin]
+                - required: [cancha, clienteNombre, fecha, horaInicio, horaFin]
       responses:
         '201':
           description: Reserva creada.
           content: { application/json: { schema: { $ref: '#/components/schemas/Reserva' } } }
         '400': { $ref: '#/components/responses/E400' }
+        '401': { $ref: '#/components/responses/E401' }
+        '403': { $ref: '#/components/responses/E403' }
         '404': { $ref: '#/components/responses/E404' }
         '409': { $ref: '#/components/responses/E409' }
         '500': { $ref: '#/components/responses/E500' }
@@ -323,15 +389,18 @@ paths:
     get:
       tags: [Reservas]
       summary: Detalle de una reserva (incluye la cancha)
+      security: [{ bearerAuth: [] }]
       responses:
         '200':
           description: Reserva encontrada.
           content: { application/json: { schema: { $ref: '#/components/schemas/Reserva' } } }
         '400': { $ref: '#/components/responses/E400' }
+        '401': { $ref: '#/components/responses/E401' }
         '404': { $ref: '#/components/responses/E404' }
     put:
       tags: [Reservas]
       summary: Modifica una reserva y revalida disponibilidad
+      security: [{ bearerAuth: [] }]
       requestBody:
         required: true
         content:
@@ -347,14 +416,16 @@ paths:
           description: Reserva actualizada.
           content: { application/json: { schema: { $ref: '#/components/schemas/Reserva' } } }
         '400': { $ref: '#/components/responses/E400' }
+        '401': { $ref: '#/components/responses/E401' }
+        '403': { $ref: '#/components/responses/E403' }
         '404': { $ref: '#/components/responses/E404' }
         '409': { $ref: '#/components/responses/E409' }
     delete:
       tags: [Reservas]
-      summary: Elimina una reserva (administrador)
+      summary: Retira una reserva y la conserva en el historial como cancelada (administrador)
       security: [{ bearerAuth: [] }]
       responses:
-        '204': { description: Reserva eliminada. }
+        '204': { description: La reserva queda en estado cancelada. }
         '400': { $ref: '#/components/responses/E400' }
         '401': { $ref: '#/components/responses/E401' }
         '403': { $ref: '#/components/responses/E403' }
@@ -365,9 +436,29 @@ paths:
     patch:
       tags: [Reservas]
       summary: Cancela una reserva (estado = cancelada) y libera el horario
+      security: [{ bearerAuth: [] }]
       responses:
         '200':
           description: Reserva cancelada.
           content: { application/json: { schema: { $ref: '#/components/schemas/Reserva' } } }
         '400': { $ref: '#/components/responses/E400' }
+        '401': { $ref: '#/components/responses/E401' }
+        '403': { $ref: '#/components/responses/E403' }
         '404': { $ref: '#/components/responses/E404' }
+
+  /reservas/{id}/inasistencia:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    patch:
+      tags: [Reservas]
+      summary: Registra que el cliente no asistió (administrador)
+      description: |
+        Solo para reservas confirmadas que ya terminaron, una vez por reserva. Con 2 inasistencias
+        en 12 meses, el celular queda bloqueado 7 días desde la última.
+      security: [{ bearerAuth: [] }]
+      responses:
+        '201': { description: Inasistencia registrada. }
+        '400': { $ref: '#/components/responses/E400' }
+        '401': { $ref: '#/components/responses/E401' }
+        '403': { $ref: '#/components/responses/E403' }
+        '404': { $ref: '#/components/responses/E404' }
+        '409': { $ref: '#/components/responses/E409' }
