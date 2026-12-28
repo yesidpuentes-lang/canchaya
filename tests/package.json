@@ -1,0 +1,16 @@
+{
+  "name": "canchaya-qa",
+  "private": true,
+  "description": "Pruebas de validación de CanchaYa: API (Postman/Newman) e interfaz (Playwright)",
+  "scripts": {
+    "api:local": "node scripts/newman.js local",
+    "api:produccion": "node scripts/newman.js produccion",
+    "e2e": "playwright test",
+    "e2e:reporte": "playwright show-report reportes/playwright"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "newman": "^6.2.3",
+    "newman-reporter-htmlextra": "^1.23.1"
+  }
+}
