@@ -1,0 +1,31 @@
+Verificación de CanchaYa en Google Cloud · 2026-12-14 18:09 UTC
+API:   https://canchaya-api-7eani7e7ha-uc.a.run.app/api
+Sitio: https://canchaya-cun1890.web.app
+
+1. API en Cloud Run
+     GET /api/health -> {"estado":"ok","baseDeDatos":"conectada","version":"1.0.0","hora":"2026-12-14T18:09:19.268Z"}
+  [OK]    GET /api/health responde 200
+  [OK]    La API está conectada a MongoDB Atlas
+  [OK]    GET /api/canchas devuelve datos (5 canchas)
+  [OK]    Swagger UI publicado en /api/docs (200)
+  [OK]    HTTP se redirige o rechaza (solo HTTPS)
+
+2. Seguridad y manejo de errores
+  [OK]    Cabecera Strict-Transport-Security (helmet)
+  [OK]    Cabecera X-Content-Type-Options: nosniff
+  [OK]    No expone X-Powered-By
+  [OK]    Ruta inexistente responde 404
+  [OK]    POST /api/reservas con datos inválidos responde 400
+  [OK]    POST /api/canchas sin token responde 401
+
+3. CORS entre Firebase Hosting y Cloud Run
+     Preflight desde https://canchaya-cun1890.web.app -> Access-Control-Allow-Origin: https://canchaya-cun1890.web.app
+  [OK]    El origen del frontend está permitido
+  [OK]    Un origen desconocido es rechazado (403)
+
+4. Frontend en Firebase Hosting
+  [OK]    GET https://canchaya-cun1890.web.app responde 200
+  [OK]    Ruta interna /canchas también carga (rewrite de la SPA)
+  [OK]    El build apunta a la API de Cloud Run
+
+Resultado: 16 correctas, 0 fallidas.
