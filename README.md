@@ -12,8 +12,8 @@ CanchaYa centraliza esta información en una plataforma web que permite a los vi
 
 ## Integrantes
 
-- Yesid Puentes — yesid.puentes@cun.edu.co
-- Camilo — caeszuvi@gmail.com
+- Yesid Leonardo Puentes Cristancho ([@yesidpuentes-lang](https://github.com/yesidpuentes-lang))
+- Camilo Esteban Zuluaga Viloria ([@VIPER1890](https://github.com/VIPER1890))
 
 ## Caso de negocio
 
@@ -125,6 +125,19 @@ El proyecto incorpora herramientas de validación para comprobar el comportamien
 - **Backend:** Jest y Supertest para pruebas unitarias y de integración de la API.
 - **API REST:** validación de solicitudes, respuestas HTTP, autenticación, permisos y manejo de errores.
 
+- **Endpoints:** colección Postman con 34 peticiones y 113 aserciones, en [`tests/postman/`](tests/postman/).
+- **Interfaz:** Playwright en móvil, tableta y escritorio, en [`tests/e2e/`](tests/e2e/).
+
+La matriz de casos y las capturas están en [docs/pruebas.md](docs/pruebas.md).
+
+## Documentación
+
+- **[Índice de entregables y evidencias por actividad](docs/README.md)**
+- [Arquitectura, diagramas C4 y MER](docs/arquitectura.md)
+- [Matriz de roles](docs/matriz-roles.md)
+- [Propuesta y despliegue en la nube](docs/nube.md)
+- [Pruebas de validación](docs/pruebas.md)
+
 ## Infraestructura y despliegue
 
 La solución utiliza servicios de Google Cloud y Firebase para alojar sus componentes.
@@ -158,6 +171,18 @@ CanchaYa/
 │   ├── package.json
 │   └── README.md
 │
+├── docs/
+│   ├── arquitectura.md
+│   ├── matriz-roles.md
+│   ├── nube.md
+│   ├── pruebas.md
+│   ├── diagramas/
+│   └── evidencias/
+│
+├── tests/
+│   ├── postman/
+│   └── e2e/
+│
 └── README.md
 ```
 
@@ -172,6 +197,9 @@ Consulta la documentación de cada componente para conocer sus requisitos, varia
 
 ## Acceso a la aplicación
 
-- **Frontend:** https://canchaya-cun1890.web.app
-- **API REST:** https://canchaya-api-7eani7e7ha-uc.a.run.app/api
+- **Sitio de demostración:** https://canchaya-2026.web.app
+- **API REST:** https://canchaya-api-586610207644.us-east1.run.app/api
+- **Documentación Swagger:** https://canchaya-api-586610207644.us-east1.run.app/api/docs
+- **Instancia principal (documentada en docs/nube.md):** https://canchaya-cun1890.web.app
+- **Repositorio de desarrollo:** https://github.com/VIPER1890/reservas-canchas-cun
 
