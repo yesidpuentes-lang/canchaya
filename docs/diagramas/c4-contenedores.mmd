@@ -1,0 +1,19 @@
+flowchart TB
+    cliente["<b>Cliente / Administrador</b><br/><i>[Persona]</i>"]
+
+    subgraph canchaya["CanchaYa [Sistema de software]"]
+        direction TB
+        spa["<b>Aplicación web (SPA)</b><br/><i>[Contenedor: React + Vite + Tailwind CSS]</i><br/>Vistas responsivas, validación en cliente<br/>y consumo asíncrono de la API"]
+        api["<b>API REST</b><br/><i>[Contenedor: Node.js + Express]</i><br/>Rutas, controladores, reglas de negocio,<br/>validación y manejo de errores HTTP"]
+        db[("<b>Base de datos</b><br/><i>[Contenedor: MongoDB]</i><br/>Colecciones canchas,<br/>reservas y usuarios")]
+    end
+
+    cliente -- "Usa en el navegador<br/>[HTTPS]" --> spa
+    spa -- "Peticiones JSON (fetch)<br/>[HTTPS · REST · CORS]" --> api
+    api -- "Lee y escribe documentos<br/>[Mongoose · TLS]" --> db
+
+    classDef persona fill:#08427b,stroke:#052e56,color:#fff
+    classDef contenedor fill:#438dd5,stroke:#2e6295,color:#fff
+    class cliente persona
+    class spa,api,db contenedor
+    style canchaya fill:none,stroke:#666,stroke-dasharray:6 4

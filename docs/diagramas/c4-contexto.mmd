@@ -1,0 +1,12 @@
+flowchart TB
+    cliente["<b>Cliente</b><br/><i>[Persona]</i><br/>Consulta canchas y crea,<br/>modifica o cancela reservas"]
+    admin["<b>Administrador</b><br/><i>[Persona]</i><br/>Gestiona canchas, precios<br/>y reservas del día"]
+    sistema["<b>CanchaYa</b><br/><i>[Sistema de software]</i><br/>Sitio web de reservas<br/>de canchas deportivas"]
+
+    cliente -- "Reserva canchas<br/>[HTTPS]" --> sistema
+    admin -- "Administra canchas y reservas<br/>[HTTPS]" --> sistema
+
+    classDef persona fill:#08427b,stroke:#052e56,color:#fff
+    classDef sistema fill:#1168bd,stroke:#0b4884,color:#fff
+    class cliente,admin persona
+    class sistema sistema
